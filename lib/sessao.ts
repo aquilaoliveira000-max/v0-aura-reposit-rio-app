@@ -21,6 +21,11 @@ interface Cliente {
   pasta: string
 }
 
+/** Clientes que entram só pela própria plataforma (/api/entrar), sem senha aqui. A pasta nunca pode ficar vazia. */
+export const PLATAFORMAS = [
+  { usuario: 'lindaneve', pasta: 'Linda Neve', painel: 'https://lindaneve.auraagency.com.br/painel' },
+]
+
 const codificador = new TextEncoder()
 
 /** Formato da variável: login1:senha1:Pasta1|login2:senha2:Pasta2 */
@@ -101,7 +106,7 @@ export async function lerSessao(req: Request): Promise<Sessao | null> {
   try {
     const { u, exp } = JSON.parse(atob(dados.replace(/-/g, '+').replace(/_/g, '/'))) as { u: string; exp: number }
     if (!u || exp < Date.now() / 1000) return null
-    const cliente = clientes().find((c) => c.usuario === u)
+    const cliente = clientes().find((c) => c.usuario === u) || PLATAFORMAS.find((p) => p.usuario === u)
     return cliente ? { usuario: u, raiz: raizDoCliente(cliente.pasta) } : null
   } catch {
     return null
